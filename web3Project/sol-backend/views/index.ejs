@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Upload PDF with Wallet</title>
+  <script>
+    let userPublicKey = null;
+
+    // Connect to Phantom wallet
+    async function connectWallet() {
+      try {
+        const resp = await window.solana.connect();
+        userPublicKey = resp.publicKey.toString();
+        document.getElementById('wallet-address').innerText = "Connected: " + userPublicKey;
+        document.getElementById('upload-section').style.display = "block";
+      } catch (err) {
+        console.error("Wallet connection failed:", err);
+        alert("Failed to connect wallet.");
+      }
+    }
+
+    // Handle upload form submission
+    async function handleUpload(event) {
+      event.preventDefault();
+
+      if (!userPublicKey) {
+        alert("Please connect your wallet first.");
+        return;
+      }
+
+      const form = event.target;
+      const formData = new FormData(form);
+
+      formData.append("buyerPublicKey", userPublicKey); // ✅ Ensure backend receives this
+
+      try {
+        const response = await fetch("/upload", {
+          method: "POST",
+          body: formData,
+        });
+
+        const result = await response.json();
+        if (result.success) {
+          alert("✅ File uploaded successfully!\nCID: " + result.cid);
+        } else {
+          alert("❌ Upload failed: " + result.error);
+        }
+      } catch (err) {
+        console.error("Upload error:", err);
+        alert("❌ Error during upload.");
+      }
+    }
+
+    // Drag & Drop Support
+    window.addEventListener("DOMContentLoaded", () => {
+      const dropZone = document.getElementById('drop-zone');
+      const fileInput = document.querySelector('input[type="file"]');
+
+      ['dragenter', 'dragover'].forEach(eventName => {
+        dropZone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropZone.classList.add('dragging');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropZone.classList.remove('dragging');
+        });
+      });
+
+      dropZone.addEventListener('drop', (e) => {
+        const files = e.dataTransfer.files;
+        if (files.length > 0 && files[0].type === "application/pdf") {
+          fileInput.files = files;
+        } else {
+          alert("Please drop a valid PDF file.");
+        }
+      });
+    });
+  </script>
+  <style>
+    body {
+      font-family: sans-serif;
+      padding: 2rem;
+    }
+    #upload-section {
+      margin-top: 1rem;
+      display: none;
+    }
+    #drop-zone {
+      margin-top: 1rem;
+      padding: 2rem;
+      border: 2px dashed #888;
+      border-radius: 10px;
+      text-align: center;
+      color: #555;
+      transition: background 0.2s ease-in-out;
+    }
+    #drop-zone.dragging {
+      background-color: #f0f8ff;
+      border-color: #1e90ff;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔐 Upload Encrypted PDF</h1>
+
+  <button onclick="connectWallet()">Connect Phantom Wallet</button>
+  <p id="wallet-address">Not connected</p>
+
+  <div id="upload-section">
+    <form id="upload-form" onsubmit="handleUpload(event)" enctype="multipart/form-data">
+      <div id="drop-zone">📥 Drag & Drop your PDF here or choose a file below</div>
+      <input type="file" name="file" accept="application/pdf" required />
+      <button type="submit">Encrypt & Upload</button>
+    </form>
+  </div>
+
+  <!-- Phantom Wallet Detection -->
+  <script>
+    window.addEventListener("load", () => {
+      if (!window.solana || !window.solana.isPhantom) {
+        alert("Phantom Wallet not found! Please install it to continue.");
+      } else {
+        console.log("Phantom detected ✅");
+        window.solana.on("connect", () => console.log("Phantom connected!"));
+        window.solana.on("disconnect", () => console.log("Phantom disconnected"));
+      }
+    });
+  </script>
+</body>
+</html>

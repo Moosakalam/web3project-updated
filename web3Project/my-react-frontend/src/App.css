@@ -1,0 +1,484 @@
+/* src/App.css - Refined & Visually Pleasing Crypto UI */
+
+/* ----- 1. Theme Variables ----- */
+:root {
+  --bg-deep-space: #0A0F18; /* Main background, very dark blue */
+  --bg-deep-space-rgb: 10, 15, 24; /* For rgba() */
+  --bg-surface-1: #131A2B; /* Slightly lighter, for layered surfaces */
+  --bg-surface-1-rgb: 19, 26, 43; /* For rgba() */
+  --bg-card: #1E293B; /* For cards, modals - a bit more lift */
+  --bg-card-rgb: 30, 41, 59; /* For rgba() */
+  --bg-input: #0F172A;   /* Input fields background */
+  --bg-input-rgb: 15, 23, 42; /* For rgba() */
+
+  --border-primary: #334155; /* Subtle borders */
+  --border-primary-rgb: 51, 65, 85; /* For rgba() */
+  --border-secondary: #475569; /* Slightly more visible for dividers */
+  --border-focus: var(--accent-cyan); /* Accent for focus states */
+
+  --text-primary: #E2E8F0; /* Main text - soft white/light gray */
+  --text-secondary: #94A3B8; /* Supporting text, labels - muted gray */
+  --text-headings: #F8FAFC; /* Brighter white for headings */
+  --text-placeholder: #64748B;
+
+  --accent-cyan: #00E0FF;
+  --accent-cyan-rgb: 0, 224, 255;
+  --accent-purple: #A779E9;
+  --accent-purple-rgb: 167, 121, 233;
+  --accent-green: #38E4A0; /* Success */
+  --accent-green-rgb: 56, 228, 160;
+  --accent-red: #FF6B6B; /* Error */
+  --accent-red-rgb: 255, 107, 107;
+
+  --font-main: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  --font-headings: 'Poppins', sans-serif;
+  --font-mono: 'Roboto Mono', monospace;
+
+  --border-radius-sm: 6px;
+  --border-radius-md: 10px;
+  --border-radius-lg: 14px;
+
+  --shadow-soft: 0 4px 12px rgba(0, 0, 0, 0.15);
+  --shadow-medium: 0 6px 20px rgba(0, 0, 0, 0.25);
+  --shadow-glow-cyan: 0 0 12px rgba(var(--accent-cyan-rgb), 0.2), 0 0 20px rgba(var(--accent-cyan-rgb), 0.1);
+  --shadow-glow-purple: 0 0 12px rgba(var(--accent-purple-rgb), 0.2), 0 0 20px rgba(var(--accent-purple-rgb), 0.1);
+  --shadow-glow-green: 0 0 12px rgba(var(--accent-green-rgb), 0.2), 0 0 20px rgba(var(--accent-green-rgb), 0.1);
+}
+
+/* ----- 2. Global Styles ----- */
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: var(--font-main);
+  background-color: var(--bg-deep-space);
+  color: var(--text-primary);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+h1,h2,h3,h4,h5,h6 { font-family: var(--font-headings); font-weight: 600; color: var(--text-headings); margin: 0 0 0.8em 0; }
+p { margin: 0 0 1em 0; color: var(--text-secondary); }
+a { color: var(--accent-cyan); text-decoration: none; transition: color 0.2s ease, opacity 0.2s ease; }
+a:hover { color: #67EEFF; opacity: 0.85; }
+
+/* ----- 3. App Container & Animated Background ----- */
+.app-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  position: relative;
+  background: var(--bg-deep-space);
+  overflow: hidden; /* Contains floating elements */
+}
+.app-container::before { /* Subtle animated gradient layer */
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: linear-gradient(300deg, rgba(var(--accent-cyan-rgb), 0.03), rgba(var(--accent-purple-rgb), 0.03), rgba(var(--bg-deep-space-rgb), 0.5) 70%);
+  background-size: 250% 250%;
+  animation: subtleGradientShift 35s ease infinite alternate;
+  z-index: 0;
+  opacity: 0.6;
+}
+@keyframes subtleGradientShift {
+  0% { background-position: 0% 0%; }
+  100% { background-position: 100% 100%; }
+}
+
+.floating-elements-bg {
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  overflow: hidden; z-index: 0; pointer-events: none;
+}
+.floating-orb {
+  position: absolute;
+  border-radius: 50%;
+  animation: floatAndPulseSubtle 25s infinite ease-in-out alternate;
+  will-change: transform, opacity;
+  opacity: 0.03; /* Very, very subtle */
+  filter: blur(50px); /* Very soft and diffuse */
+}
+.orb1 { width: 40vw; height: 40vw; min-width: 250px; min-height: 250px; background-color: rgba(var(--accent-cyan-rgb), 0.4); top: -10%; left: -5%; animation-duration: 28s; }
+.orb2 { width: 50vw; height: 50vw; min-width: 300px; min-height: 300px; background-color: rgba(var(--accent-purple-rgb), 0.3); bottom: -15%; right: -10%; animation-duration: 33s; animation-delay: -7s; }
+.orb3 { width: 35vw; height: 35vw; min-width: 200px; min-height: 200px; background-color: rgba(var(--accent-green-rgb), 0.3); top: 20%; right: 30%; animation-duration: 22s; animation-delay: -12s; opacity: 0.02; }
+/* You can add .orb4 if you have it in your App.js HTML structure */
+
+@keyframes floatAndPulseSubtle {
+  0% { transform: translate(0px, 0px) scale(0.9); opacity: 0.02; }
+  50% { transform: translate(15px, -15px) scale(1.1); opacity: 0.06; }
+  100% { transform: translate(0px, 0px) scale(0.9); opacity: 0.02; }
+}
+
+/* ----- 4. Header ----- */
+.app-header-sticky {
+  background-color: rgba(var(--bg-deep-space-rgb), 0.7); 
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  padding: 1rem 2rem;
+  display: flex; justify-content: space-between; align-items: center;
+  position: sticky; top: 0; width: 100%; box-sizing: border-box;
+  z-index: 1000; border-bottom: 1px solid var(--border-primary);
+}
+.logo-container h1 {
+  margin: 0; font-family: var(--font-headings); font-size: 1.5rem; font-weight: 600;
+  letter-spacing: 0.5px;
+  background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; color: transparent;
+}
+.wallet-button-container-main .wallet-adapter-button-trigger { /* Styles for WalletMultiButton */
+  background: var(--bg-surface-1) !important;
+  color: var(--accent-cyan) !important;
+  font-family: var(--font-main) !important; font-weight: 500 !important;
+  border-radius: var(--border-radius-md) !important;
+  border: 1px solid var(--border-primary) !important;
+  padding: 0.55rem 1.1rem !important;
+  transition: all 0.2s ease-in-out !important;
+}
+.wallet-button-container-main .wallet-adapter-button-trigger:hover:not(:disabled) {
+  border-color: var(--accent-cyan) !important;
+  background-color: rgba(var(--accent-cyan-rgb), 0.1) !important;
+  box-shadow: var(--shadow-glow-cyan);
+  transform: translateY(-1px);
+}
+.wallet-adapter-button-trigger span, .wallet-adapter-button-trigger i { color: inherit !important; }
+
+/* ----- 5. Main Content & Sections ----- */
+.main-content {
+  flex-grow: 1; padding: 2rem; max-width: 900px;
+  margin: 2.5rem auto; width: 100%; box-sizing: border-box;
+  position: relative; z-index: 1; /* Ensures content is above background effects */
+}
+.wallet-info-banner {
+  background-color: rgba(var(--bg-surface-2-rgb), 0.5);
+  backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+  padding: 0.75rem 1.25rem; border-radius: var(--border-radius-sm);
+  margin-bottom: 2.5rem; border: 1px solid var(--border-primary);
+  text-align: center; font-size: 0.9rem; color: var(--text-secondary);
+}
+.wallet-address-display {
+  font-family: var(--font-mono); color: var(--accent-cyan);
+  background-color: rgba(var(--bg-primary-rgb), 0.6); padding: 0.2rem 0.5rem;
+  border-radius: var(--border-radius-sm);
+}
+.content-section {
+  background: rgba(var(--bg-surface-1-rgb), 0.75);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  padding: 2rem 2.5rem; border-radius: var(--border-radius-lg);
+  margin-bottom: 2.5rem; border: 1px solid var(--border-primary);
+  box-shadow: var(--shadow-soft);
+}
+.section-header h2 {
+  font-size: 1.9em; font-weight: 600; margin-bottom: 0.5em;
+  text-align: center; color: var(--text-headings);
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border-secondary);
+  display: inline-block;
+}
+.section-header p { font-size: 1em; color: var(--text-secondary); max-width: 550px; margin: 0.75em auto 1.5em auto; line-height: 1.6; text-align: center; }
+.section-divider {
+  height: 1px; background: var(--border-secondary);
+  margin: 3.5rem auto; width: 80%;
+  opacity: 0.5; border: none;
+}
+
+/* ----- Forms (CreatorUploadForm) ----- */
+.upload-form.modern-form { display: flex; flex-direction: column; gap: 1.35rem; }
+.form-group { display: flex; flex-direction: column; }
+.form-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 500; }
+.form-control, textarea.form-control {
+  background-color: var(--bg-input); border: 1px solid var(--border-primary);
+  color: var(--text-primary); padding: 0.8rem 1rem; border-radius: var(--border-radius-sm);
+  font-size: 0.95rem; font-family: var(--font-main); transition: all 0.2s ease;
+}
+.form-control:focus, textarea.form-control:focus {
+  outline: none; border-color: var(--border-focus);
+  box-shadow: 0 0 0 2px rgba(var(--accent-cyan-rgb), 0.2);
+  background-color: var(--bg-secondary);
+}
+input::placeholder, textarea::placeholder { color: var(--text-placeholder); opacity: 0.7; }
+input[type="file"].form-control { padding: 0.5rem; }
+input[type="file"].form-control::file-selector-button {
+  background: var(--accent-purple); color: white; border: none;
+  padding: 0.6rem 0.9rem; border-radius: var(--border-radius-sm); font-weight: 500;
+  cursor: pointer; margin-right: 0.8rem; transition: background-color 0.2s ease;
+}
+input[type="file"].form-control::file-selector-button:hover { background-color: #c399f5; }
+textarea.form-control { min-height: 90px; resize: vertical; }
+
+/* ----- Buttons ----- */
+.submit-button, .buy-button, .download-link {
+  padding: 0.75rem 1.75rem; font-size: 0.9rem; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-radius: var(--border-radius-md); cursor: pointer;
+  transition: all 0.2s ease-out; border: none; text-decoration: none;
+  display: inline-block; text-align: center;
+}
+.submit-button {
+  background: linear-gradient(95deg, var(--accent-cyan), var(--accent-purple));
+  color: white; box-shadow: 0 2px 6px rgba(0,0,0,0.2), var(--shadow-glow-cyan);
+}
+.submit-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.25), var(--shadow-glow-purple);
+}
+.buy-button {
+  background-color: var(--accent-green); color: var(--bg-deep-space);
+  box-shadow: 0 2px 6px rgba(var(--accent-green-rgb), 0.3);
+}
+.buy-button:hover:not(:disabled) {
+  background-color: #4ce09c; transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(var(--accent-green-rgb), 0.4);
+}
+.download-link {
+  background-color: transparent; color: var(--accent-cyan);
+  border: 1.5px solid var(--accent-cyan);
+}
+.download-link:hover {
+  background-color: rgba(var(--accent-cyan-rgb), 0.1);
+  box-shadow: var(--shadow-glow-cyan); transform: translateY(-2px);
+}
+.submit-button:disabled, .buy-button:disabled {
+  background: var(--border-primary) !important; cursor: not-allowed;
+  color: var(--text-secondary) !important; box-shadow: none; transform: none;
+}
+
+/* ----- Messages ----- */
+.message { margin-top: 1.2rem; padding: 0.85rem 1.1rem; border-radius: var(--border-radius-sm); font-size: 0.85rem; text-align: left; }
+.message-success { background-color: rgba(var(--accent-green-rgb), 0.1); color: var(--accent-green); border: 1px solid rgba(var(--accent-green-rgb), 0.3); }
+.message-error { background-color: rgba(var(--accent-red-rgb), 0.1); color: var(--accent-red); border: 1px solid rgba(var(--accent-red-rgb), 0.3); }
+
+/* ----- Asset Listings ----- */
+.listings-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.5rem; list-style: none; padding: 0;
+}
+@keyframes fadeInUpItem {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.listing-item {
+  background: rgba(var(--bg-card-rgb), 0.8); 
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  border: 1px solid var(--border-primary); padding: 1.5rem; /* Increased padding */
+  border-radius: var(--border-radius-md); display: flex; flex-direction: column;
+  transition: transform 0.2s ease-out, box-shadow 0.2s ease-out, border-color 0.2s ease-out;
+  box-shadow: var(--shadow-soft);
+  opacity: 0; animation: fadeInUpItem 0.45s ease-out forwards;
+}
+.listing-item:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-medium), 0 0 10px rgba(var(--accent-cyan-rgb), 0.1);
+  border-color: var(--accent-cyan);
+}
+.listing-item h3 {
+  color: var(--accent-cyan); margin-top: 0; margin-bottom: 0.6rem;
+  font-size: 1.15rem; font-weight: 600;
+}
+.listing-item p { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.6rem; line-height: 1.5; }
+.listing-item p.listing-description { /* Class for description for potentially more lines */
+  min-height: 3em; /* Allow space for at least 2 lines of description */
+}
+.listing-item p:last-of-type { /* If it's just text before button */
+    flex-grow: 1; margin-bottom: 1rem; 
+}
+.listing-item .details-group { /* Grouping for creator, cid etc */
+    margin-top: auto; /* Pushes this group down if content above is short */
+}
+.listing-item .creator-address, .listing-item .ipfs-cid {
+  font-family: var(--font-mono); font-size: 0.75rem;
+  background-color: rgba(var(--bg-secondary-rgb), 0.6); padding: 0.1rem 0.3rem;
+  border-radius: var(--border-radius-sm); word-break: break-all; color: #8b949e;
+  display: inline-block; margin-top: 0.15rem; margin-bottom: 0.4rem;
+}
+.listing-item .buy-button, .listing-item .download-link { 
+    margin-top: 1rem; /* Spacing above button/link if details-group is not used or empty */
+    width: 100%; /* Make buttons/links full width of card */
+}
+
+
+/* ----- Footer ----- */
+.app-footer {
+  text-align: center; padding: 1.5rem 2rem; font-size: 0.8rem;
+  color: var(--text-secondary); border-top: 1px solid var(--border-color);
+  background-color: var(--bg-deep-space);
+  position: relative; z-index: 1;
+}
+
+/* Wallet Adapter Modal Styling (Refined Dark Theme) */
+.wallet-adapter-modal-wrapper {
+  background-color: rgba(var(--bg-deep-space-rgb), 0.85) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+}
+.wallet-adapter-modal {
+  background: var(--bg-surface-1) !important;
+  border-radius: var(--border-radius-lg) !important;
+  box-shadow: var(--shadow-medium) !important;
+  border: 1px solid var(--border-primary) !important;
+}
+.wallet-adapter-modal-title {
+  color: var(--text-headings) !important; font-family: var(--font-headings) !important;
+  font-size: 1.4rem !important; border-bottom: 1px solid var(--border-primary) !important;
+  padding-bottom: 1rem !important; margin-bottom: 1rem !important;
+}
+.wallet-adapter-modal-list { padding: 0 0.5rem !important; }
+.wallet-adapter-modal-list .wallet-adapter-button {
+  background-color: var(--bg-card) !important; color: var(--text-primary) !important;
+  border: 1px solid var(--border-color) !important; 
+  transition: all 0.15s ease !important;
+  border-radius: var(--border-radius-md) !important; margin-top: 0.5rem !important;
+  padding: 0.8rem !important; font-size: 0.9rem !important;
+}
+.wallet-adapter-modal-list .wallet-adapter-button:hover {
+  background-color: rgba(var(--accent-cyan-rgb), 0.1) !important;
+  border-color: var(--accent-cyan) !important;
+  color: var(--accent-cyan) !important;
+  transform: translateX(1px);
+}
+.wallet-adapter-modal-list .wallet-adapter-button:hover span,
+.wallet-adapter-modal-list .wallet-adapter-button:hover i {
+  color: var(--accent-cyan) !important;
+}
+.wallet-adapter-modal-list .wallet-adapter-button span, 
+.wallet-adapter-modal-list .wallet-adapter-button i {
+    color: var(--text-primary) !important;
+    transition: color 0.15s ease !important;
+}
+.wallet-adapter-modal-list li:not(:first-of-type) { border-top: none !important; }
+.wallet-adapter-modal-collapse-button span { background-color: var(--text-secondary) !important; }
+.wallet-adapter-modal-collapse-button:hover span { background-color: var(--text-primary) !important; }
+/* End of App.css */
+
+/* Add to src/App.css */
+
+/* ... (your existing :root variables and other styles) ... */
+
+.delete-button {
+  padding: 0.7rem 1.5rem;
+  font-size: 0.8rem; /* Can be same as other buttons or slightly smaller */
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-radius: var(--border-radius-md);
+  cursor: pointer;
+  transition: all 0.2s ease-out;
+  border: none;
+  text-decoration: none;
+  display: block; /* Make it full width within its container (li) */
+  width: 100%;
+  text-align: center;
+  background-color: var(--accent-red) !important; /* Use your error/danger color */
+  color: white !important;
+  box-shadow: 0 1px 5px rgba(var(--accent-red-rgb), 0.3); /* Use accent-red-rgb */
+}
+
+.delete-button:hover:not(:disabled) {
+  opacity: 0.85;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 10px rgba(var(--accent-red-rgb), 0.4);
+}
+
+.delete-button:disabled {
+  background: var(--border-primary) !important; /* Use existing disabled style */
+  color: var(--text-secondary) !important;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+/* For 'Deleting...' message or other info messages if needed */
+.message-info {
+  background-color: rgba(var(--accent-cyan-rgb), 0.1); 
+  color: var(--accent-cyan);
+  border: 1px solid rgba(var(--accent-cyan-rgb), 0.3);
+}
+/* src/App.css */
+.app-container::before { /* Gradient */
+  /* ... existing styles ... */
+  z-index: 0; /* Furthest back effect */
+}
+
+#tsparticles { /* tsParticles canvas - styled via its options, but can be overridden */
+  position: fixed !important; /* Ensure it covers */
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 1 !important; /* On top of gradient, behind orbs/content */
+}
+
+.floating-elements-bg { /* CSS Orbs */
+  /* ... existing styles ... */
+  z-index: 2; /* On top of particles */
+}
+
+.app-header-sticky, .main-content, .app-footer {
+  position: relative; /* Or ensure they have a higher stacking context */
+  z-index: 3; /* On top of all background effects */
+}
+/* Add to src/App.css */
+
+/* ... (existing styles) ... */
+
+.app-header-sticky {
+  /* ... existing header styles ... */
+  /* Make sure it's a flex container if not already for nav alignment */
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.main-nav {
+  display: flex;
+  gap: 20px; /* Spacing between nav links */
+}
+
+.main-nav a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-weight: 500;
+  padding: 5px 10px;
+  border-radius: var(--border-radius-sm);
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.main-nav a:hover,
+.main-nav a.active { /* You might need NavLink from react-router-dom for active class */
+  color: var(--accent-cyan);
+  background-color: rgba(var(--accent-cyan-rgb), 0.1);
+}
+
+/* Styles for the HowToUsePage content if needed */
+.how-to-use-container {
+  text-align: left; /* Manuals are often better left-aligned */
+}
+
+.how-to-use-container h3 {
+  color: var(--accent-purple); /* Example: different color for subheadings in manual */
+  margin-top: 2em;
+  margin-bottom: 0.8em;
+  border-bottom: 1px solid var(--border-secondary);
+  padding-bottom: 0.3em;
+}
+
+.how-to-use-container h4 {
+  color: var(--accent-cyan);
+  margin-top: 1.5em;
+  margin-bottom: 0.5em;
+}
+
+.how-to-use-container ul, .how-to-use-container ol {
+  padding-left: 20px; /* Standard indentation */
+  margin-bottom: 1em;
+}
+.how-to-use-container li {
+  margin-bottom: 0.5em;
+}
+.how-to-use-container ul ul {
+  margin-top: 0.3em;
+}
+
+.how-to-use-container em { /* For placeholder text like (Imagine a screenshot...) */
+  color: var(--text-placeholder);
+  font-size: 0.9em;
+}

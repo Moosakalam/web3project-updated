@@ -1,0 +1,27 @@
+{
+    "compilerOptions": {
+      "strict": true,
+      "skipLibCheck": true,
+      "module": "esnext", // <<< CHANGE "commonjs" to "esnext" (or "nodenext", "es2020", "es2022")
+      "moduleResolution": "node", // Or "nodenext" if using newer ES module features
+      "resolveJsonModule": true,
+      "esModuleInterop": true,
+      "allowJs": true,
+      "checkJs": false,
+      "outDir": "./dist",
+      "declaration": true,
+      "sourceMap": true,
+      "target": "es2020",
+      "lib": ["es2020", "dom"],
+      "forceConsistentCasingInFileNames": true,
+      "rootDir": "./src"
+    },
+    "include": [
+      "./src/**/*.ts"
+    ],
+    "exclude": [
+      "node_modules",
+      "dist",
+      "../tests"
+    ]
+  }
